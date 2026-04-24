@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LOCUS — Personal Gravity Field Manager</title>
+  <meta name="description" content="Manage your Personal Gravity Field. Schedule, sync, and customize your gravitational experience in the post-gravity era.">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient particles -->
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- App Shell -->
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header" id="app-header">
+      <div class="header-left">
+        <div class="logo-mark">
+          <div class="gravity-ring"></div>
+          <span class="logo-icon">◎</span>
+        </div>
+        <div class="logo-text">
+          <h1>LOCUS</h1>
+          <span class="tagline">Personal Gravity Field v4.2</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="status-pill" id="pgf-status">
+          <span class="status-dot active"></span>
+          <span>PGF Active</span>
+        </div>
+        <div class="battery-indicator" id="battery">
+          <span class="battery-label">G-Cell</span>
+          <div class="battery-bar"><div class="battery-fill" style="width:87%"></div></div>
+          <span class="battery-pct">87%</span>
+        </div>
+        <button class="avatar-btn" id="avatar-btn">XV</button>
+      </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="app-nav" id="app-nav">
+      <button class="nav-btn active" data-section="dashboard"><span class="nav-icon">⬡</span>Dashboard</button>
+      <button class="nav-btn" data-section="schedule"><span class="nav-icon">◷</span>Schedule</button>
+      <button class="nav-btn" data-section="driftsync"><span class="nav-icon">⇋</span>Drift Sync</button>
+      <button class="nav-btn" data-section="gravpacks"><span class="nav-icon">◈</span>GravPacks</button>
+      <button class="nav-btn" data-section="spatial"><span class="nav-icon">⬢</span>Spatial Memory</button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="app-main">
+
+      <!-- ===== DASHBOARD ===== -->
+      <section class="section active" id="section-dashboard">
+        <div class="dashboard-grid">
+          <!-- Gravity Visualizer -->
+          <div class="card card-visualizer" id="gravity-viz-card">
+            <div class="card-header"><h2>Gravity Vector</h2><span class="card-badge live">LIVE</span></div>
+            <canvas id="gravity-viz" width="400" height="400"></canvas>
+            <div class="viz-stats">
+              <div class="stat"><span class="stat-label">Intensity</span><span class="stat-value" id="stat-intensity">9.81 m/s²</span></div>
+              <div class="stat"><span class="stat-label">Direction</span><span class="stat-value" id="stat-direction">↓ Standard</span></div>
+              <div class="stat"><span class="stat-label">Drift</span><span class="stat-value" id="stat-drift">0.00°</span></div>
+            </div>
+          </div>
+
+          <!-- Quick Controls -->
+          <div class="card card-controls" id="quick-controls">
+            <div class="card-header"><h2>Quick Controls</h2></div>
+            <div class="control-group">
+              <label>Gravity Intensity</label>
+              <div class="slider-wrap">
+                <input type="range" id="intensity-slider" min="0" max="25" step="0.1" value="9.81">
+                <div class="slider-labels"><span>Zero-G</span><span>Earth</span><span>Jupiter</span></div>
+              </div>
+              <div class="intensity-display" id="intensity-display">9.81 m/s²</div>
+            </div>
+            <div class="control-group">
+              <label>Direction Presets</label>
+              <div class="direction-grid">
+                <button class="dir-btn active" data-dir="down" title="Standard Down">↓</button>
+                <button class="dir-btn" data-dir="up" title="Inverted">↑</button>
+                <button class="dir-btn" data-dir="left" title="Wall-Walk Left">←</button>
+                <button class="dir-btn" data-dir="right" title="Wall-Walk Right">→</button>
+                <button class="dir-btn" data-dir="forward" title="Ceiling Walk">⊙</button>
+                <button class="dir-btn" data-dir="zero" title="Zero Gravity">∅</button>
+              </div>
+            </div>
+            <div class="control-group">
+              <label>Field Radius</label>
+              <div class="slider-wrap">
+                <input type="range" id="radius-slider" min="0.5" max="10" step="0.1" value="2.0">
+                <div class="slider-labels"><span>Personal</span><span>Room</span><span>Zone</span></div>
+              </div>
+              <div class="radius-display" id="radius-display">2.0m bubble</div>
+            </div>
+            <button class="btn-primary" id="btn-apply-field">Apply Field Changes</button>
+          </div>
+
+          <!-- Environment Status -->
+          <div class="card card-environment">
+            <div class="card-header"><h2>Environment</h2></div>
+            <div class="env-items">
+              <div class="env-item">
+                <span class="env-icon">🏠</span>
+                <div class="env-info"><span class="env-name">Home Volume</span><span class="env-detail">Zone 3 — Living Sphere</span></div>
+                <span class="env-grav">1.0G ↓</span>
+              </div>
+              <div class="env-item">
+                <span class="env-icon">🧊</span>
+                <div class="env-info"><span class="env-name">Kitchen Anchor</span><span class="env-detail">Cooking surface locked</span></div>
+                <span class="env-grav">1.2G ↓</span>
+              </div>
+              <div class="env-item">
+                <span class="env-icon">🛏️</span>
+                <div class="env-info"><span class="env-name">Sleep Pod</span><span class="env-detail">Micro-G drift enabled</span></div>
+                <span class="env-grav">0.05G</span>
+              </div>
+              <div class="env-item">
+                <span class="env-icon">🚿</span>
+                <div class="env-info"><span class="env-name">Hygiene Sphere</span><span class="env-detail">Water containment field on</span></div>
+                <span class="env-grav">0.8G ↓</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alerts -->
+          <div class="card card-alerts">
+            <div class="card-header"><h2>Advisories</h2></div>
+            <div class="alert-list">
+              <div class="alert-item info"><span class="alert-icon">ℹ</span><p>Public transit corridor switching to 0.3G at 14:00. Adjust PGF accordingly.</p></div>
+              <div class="alert-item warn"><span class="alert-icon">⚠</span><p>G-Cell at 87%. Nearest recharge node: Sector 7 Plaza (340m).</p></div>
+              <div class="alert-item success"><span class="alert-icon">✓</span><p>Drift Sync with Maya — stable for 6h 23m.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SCHEDULE ===== -->
+      <section class="section" id="section-schedule">
+        <div class="card card-full">
+          <div class="card-header"><h2>Daily Gravity Schedule</h2><button class="btn-secondary" id="btn-add-block">+ Add Block</button></div>
+          <div class="schedule-timeline" id="schedule-timeline">
+            <!-- Populated by JS -->
+          </div>
+          <div class="schedule-list" id="schedule-list">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== DRIFT SYNC ===== -->
+      <section class="section" id="section-driftsync">
+        <div class="driftsync-grid">
+          <div class="card card-sync-viz">
+            <div class="card-header"><h2>Drift Sync</h2><span class="card-badge live">LINKED</span></div>
+            <p class="card-desc">Synchronize your gravity field with another person. Feel the same pull, the same weightlessness — no matter the distance.</p>
+            <canvas id="sync-viz" width="500" height="350"></canvas>
+            <div class="sync-partners">
+              <div class="sync-partner active">
+                <div class="partner-avatar">M</div>
+                <span class="partner-name">Maya</span>
+                <span class="partner-status synced">Synced</span>
+              </div>
+              <div class="sync-partner">
+                <div class="partner-avatar">K</div>
+                <span class="partner-name">Kai</span>
+                <span class="partner-status">Offline</span>
+              </div>
+              <div class="sync-partner">
+                <div class="partner-avatar">+</div>
+                <span class="partner-name">Invite</span>
+                <span class="partner-status">—</span>
+              </div>
+            </div>
+          </div>
+          <div class="card card-sync-controls">
+            <div class="card-header"><h2>Sync Settings</h2></div>
+            <div class="control-group">
+              <label>Sync Mode</label>
+              <div class="toggle-group">
+                <button class="toggle-btn active">Mirror</button>
+                <button class="toggle-btn">Complement</button>
+                <button class="toggle-btn">Echo</button>
+              </div>
+            </div>
+            <div class="control-group">
+              <label>Haptic Resonance</label>
+              <div class="slider-wrap"><input type="range" min="0" max="100" value="75"></div>
+            </div>
+            <div class="control-group">
+              <label>Latency Compensation</label>
+              <div class="slider-wrap"><input type="range" min="0" max="50" value="12"></div>
+              <span class="helper-text">12ms — optimized for Earth-Moon distance</span>
+            </div>
+            <button class="btn-primary">Update Sync</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== GRAVPACKS STORE ===== -->
+      <section class="section" id="section-gravpacks">
+        <div class="card card-full">
+          <div class="card-header"><h2>GravPacks Store</h2>
+            <div class="store-tabs">
+              <button class="store-tab active">Featured</button>
+              <button class="store-tab">Planets</button>
+              <button class="store-tab">Celebrity</button>
+              <button class="store-tab">Experiences</button>
+            </div>
+          </div>
+          <div class="gravpacks-grid" id="gravpacks-grid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SPATIAL MEMORY (Mind-Blowing Feature) ===== -->
+      <section class="section" id="section-spatial">
+        <div class="spatial-grid">
+          <div class="card card-spatial-hero">
+            <div class="card-header"><h2>Spatial Memory Rooms</h2><span class="card-badge premium">✦ PREMIUM</span></div>
+            <p class="card-desc">Record the exact gravitational fingerprint of any moment. Replay it anywhere, anytime. Not a simulation — <em>real physics applied to your body</em>.</p>
+            <div class="spatial-recorder" id="spatial-recorder">
+              <div class="recorder-ring">
+                <div class="recorder-inner">
+                  <button class="recorder-btn" id="btn-record"><span>●</span></button>
+                </div>
+              </div>
+              <div class="recorder-status">Ready to Record</div>
+              <div class="recorder-meta">
+                <span>Fidelity: Quantum</span>
+                <span>Channels: 6-axis</span>
+                <span>Duration: ∞</span>
+              </div>
+            </div>
+          </div>
+          <div class="card card-spatial-library">
+            <div class="card-header"><h2>Memory Library</h2></div>
+            <div class="memory-list" id="memory-list">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
